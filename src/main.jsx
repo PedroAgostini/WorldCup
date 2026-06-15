@@ -15,6 +15,7 @@ import {
   Link2,
   ListVideo,
   MapPin,
+  Menu,
   PlayCircle,
   Radio,
   Search,
@@ -809,6 +810,7 @@ function App() {
   const [selectedMatch, setSelectedMatch] = useState(null);
   const [matchSquads, setMatchSquads] = useState({});
   const [selectedPlayer, setSelectedPlayer] = useState(null);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   const standings = useMemo(() => computeStandings(matches), [matches]);
   const liveMatches = useMemo(() => matches.filter((match) => getMatchState(match) === "Ao vivo"), [matches]);
@@ -912,10 +914,9 @@ function App() {
     <main>
       <header className="topbar">
         <a className="brand" href="#placar" aria-label="Ir para o placar">
-          <img src={emblemImageUrl} alt="" />
-          <span>Copa 2026</span>
+          <img src={emblemImageUrl} alt="Copa do Mundo 2026" />
         </a>
-        <nav>
+        <nav className="desktopNav">
           <a href="#placar">Placar</a>
           <a href="#matamata">Mata a Mata</a>
           <a href="#historia">Historia</a>
@@ -923,6 +924,26 @@ function App() {
           <a href="#estadios">Estadios</a>
           <a href="#assistir">Assistir</a>
         </nav>
+        <button
+          className="hamburger"
+          onClick={() => setMobileMenuOpen((o) => !o)}
+          aria-label={mobileMenuOpen ? "Fechar menu" : "Abrir menu"}
+        >
+          {mobileMenuOpen ? <X size={22} /> : <Menu size={22} />}
+        </button>
+        {mobileMenuOpen && (
+          <div className="mobileNav">
+            {["placar", "matamata", "historia", "selecoes", "estadios", "assistir"].map((id) => (
+              <a
+                key={id}
+                href={`#${id}`}
+                onClick={() => setMobileMenuOpen(false)}
+              >
+                {id === "matamata" ? "Mata a Mata" : id.charAt(0).toUpperCase() + id.slice(1)}
+              </a>
+            ))}
+          </div>
+        )}
       </header>
 
       <section className="hero" id="placar">
@@ -1201,6 +1222,9 @@ function App() {
           {sourceLinks.map(([label, href]) => (
             <a href={href} target="_blank" rel="noreferrer" key={href}>{label} <ExternalLink size={14} /></a>
           ))}
+        </div>
+        <div className="footerCredit">
+          Developed by Pedro Agostini
         </div>
       </footer>
 
